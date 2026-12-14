@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kazene.example/fsp/0.1/formation.schema.json",
+  "title": "Fish Swarm Protocol Formation",
+  "description": "Defines an authorized temporary AI agent formation, including participants, capability lease references, reasoning topology, resource allocations, and operational overhead.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formation_id",
+    "swarm_id",
+    "task_id",
+    "coordinator_id",
+    "topology",
+    "participants",
+    "connections",
+    "overhead_budget",
+    "human_approval_ref"
+  ],
+  "properties": {
+    "formation_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "swarm_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "task_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "coordinator_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "topology": {
+      "$ref": "#/$defs/topology"
+    },
+    "participants": {
+      "description": "Participants authorized to join the temporary formation.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/participant"
+      }
+    },
+    "connections": {
+      "description": "Declared directed communication relationships between participants.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/connection"
+      }
+    },
+    "overhead_budget": {
+      "description": "Resource allocation reserved for coordination, communication, integration, and termination activities.",
+      "$ref": "#/$defs/resourceAllocation"
+    },
+    "human_approval_ref": {
+      "description": "Reference to the human authorization governing the formation.",
+      "$ref": "#/$defs/identifier"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "topology": {
+      "description": "Declared reasoning and communication topology.",
+      "type": "string",
+      "enum": [
+        "sequential",
+        "parallel",
+        "hierarchical",
+        "mesh",
+        "verification_centered",
+        "hybrid"
+      ]
+    },
+    "resourceAllocation": {
+      "description": "Non-negative allocation of additive resource dimensions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rp",
+        "max_tokens",
+        "max_energy_wh"
+      ],
+      "properties": {
+        "max_rp": {
+          "description": "Maximum allocated Reasoning Points.",
+          "type": "number",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "description": "Maximum allocated token consumption.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_energy_wh": {
+          "description": "Maximum allocated energy in watt-hours.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "participant": {
+      "title": "Formation Participant",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "role",
+        "lease_id",
+        "allocation"
+      ],
+      "properties": {
+        "fish_id": {
+          "description": "Identifier of the participating capability provider.",
+          "$ref": "#/$defs/identifier"
+        },
+        "role": {
+          "description": "Operational role assigned to the participant.",
+          "$ref": "#/$defs/role"
+        },
+        "lease_id": {
+          "description": "Reference to the Capability Lease authorizing participation.",
+          "$ref": "#/$defs/identifier"
+        },
+        "allocation": {
+          "description": "Resources allocated to this participant within the parent lease and task contract.",
+          "$ref": "#/$defs/resourceAllocation"
+        }
+      }
+    },
+    "connection": {
+      "title": "Formation Connection",
+      "description": "A directed logical communication relationship.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target"
+      ],
+      "properties": {
+        "source": {
+          "description": "Identifier of the originating participant.",
+          "$ref": "#/$defs/identifier"
+        },
+        "target": {
+          "description": "Identifier of the receiving participant.",
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    }
+  }
+}
