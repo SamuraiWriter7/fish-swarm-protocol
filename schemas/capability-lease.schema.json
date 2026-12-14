@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kazene.example/fsp/0.1/capability-lease.schema.json",
+  "title": "Fish Swarm Protocol Capability Lease",
+  "description": "Defines temporary, bounded, and revocable authorization to utilize declared AI capabilities within a specific Swarm and Task Contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lease_id",
+    "swarm_id",
+    "task_id",
+    "fish_id",
+    "capabilities",
+    "valid_from",
+    "expires_at",
+    "budget",
+    "permissions",
+    "human_approval_ref",
+    "status"
+  ],
+  "properties": {
+    "lease_id": {
+      "description": "Unique identifier of the Capability Lease.",
+      "$ref": "#/$defs/identifier"
+    },
+    "swarm_id": {
+      "description": "Identifier of the Swarm to which this lease belongs.",
+      "$ref": "#/$defs/identifier"
+    },
+    "task_id": {
+      "description": "Identifier of the parent Task Contract.",
+      "$ref": "#/$defs/identifier"
+    },
+    "fish_id": {
+      "description": "Identifier of the capability provider authorized by this lease.",
+      "$ref": "#/$defs/identifier"
+    },
+    "capabilities": {
+      "description": "Explicitly authorized capabilities.",
+      "$ref": "#/$defs/capabilityArray"
+    },
+    "valid_from": {
+      "description": "Beginning of the lease validity interval, inclusive.",
+      "$ref": "#/$defs/timestamp"
+    },
+    "expires_at": {
+      "description": "End of the lease validity interval, exclusive.",
+      "$ref": "#/$defs/timestamp"
+    },
+    "budget": {
+      "description": "Maximum resource consumption authorized by this lease.",
+      "$ref": "#/$defs/resourceBudget"
+    },
+    "permissions": {
+      "description": "Explicit operational permissions inherited from the parent Task Contract.",
+      "$ref": "#/$defs/permissions"
+    },
+    "human_approval_ref": {
+      "description": "Reference to the human authorization governing this lease. The reference alone does not prove authorization authenticity.",
+      "$ref": "#/$defs/identifier"
+    },
+    "status": {
+      "description": "Declared lifecycle status of the Capability Lease.",
+      "$ref": "#/$defs/leaseStatus"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "capability": {
+      "description": "Machine-readable capability identifier.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "capabilityArray": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/capability"
+      }
+    },
+    "resourceBudget": {
+      "title": "Capability Lease Resource Budget",
+      "description": "Independent upper bounds for additive resource dimensions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rp",
+        "max_tokens",
+        "max_energy_wh"
+      ],
+      "properties": {
+        "max_rp": {
+          "description": "Maximum authorized Reasoning Points. RP is an abstract accounting unit.",
+          "type": "number",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "description": "Maximum authorized token consumption.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_energy_wh": {
+          "description": "Maximum authorized energy consumption in watt-hours.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "permissions": {
+      "title": "Capability Lease Permissions",
+      "description": "Explicit permissions that must remain within the parent Task Contract.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_execution",
+        "memory_sharing",
+        "delegation"
+      ],
+      "properties": {
+        "external_execution": {
+          "description": "Whether external execution is permitted within the authorized task and capabilities.",
+          "type": "boolean"
+        },
+        "memory_sharing": {
+          "description": "Maximum permitted memory-sharing scope.",
+          "type": "string",
+          "enum": [
+            "none",
+            "task_only"
+          ]
+        },
+        "delegation": {
+          "description": "Recursive delegation is prohibited in FSP v0.1.",
+          "const": false
+        }
+      }
+    },
+    "leaseStatus": {
+      "description": "Declared lease lifecycle state. Active status alone does not establish operational validity.",
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "expired",
+        "revoked",
+        "released"
+      ]
+    }
+  },
+  "examples": [
+    {
+      "lease_id": "lease-001",
+      "swarm_id": "swarm-001",
+      "task_id": "task-001",
+      "fish_id": "REASON-001",
+      "capabilities": [
+        "structural_analysis"
+      ],
+      "valid_from": "2026-12-14T00:00:05Z",
+      "expires_at": "2026-12-14T00:00:30Z",
+      "budget": {
+        "max_rp": 30,
+        "max_tokens": 1000,
+        "max_energy_wh": 3
+      },
+      "permissions": {
+        "external_execution": false,
+        "memory_sharing": "task_only",
+        "delegation": false
+      },
+      "human_approval_ref": "approval-001",
+      "status": "active"
+    }
+  ]
+}
