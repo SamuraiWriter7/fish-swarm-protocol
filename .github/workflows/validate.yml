@@ -1,0 +1,221 @@
+name: FSP Validation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fsp-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate FSP (Python ${{ matrix.python-version }})
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        python-version:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+
+    env:
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+    steps:
+      # ------------------------------------------------------
+      # 1. Checkout repository
+      # ------------------------------------------------------
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ------------------------------------------------------
+      # 2. Configure Python
+      # ------------------------------------------------------
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      # ------------------------------------------------------
+      # 3. Install dependencies
+      # ------------------------------------------------------
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "jsonschema[format]>=4.22,<5"
+          python -m pip check
+
+      # ------------------------------------------------------
+      # 4. Display runtime information
+      # ------------------------------------------------------
+
+      - name: Display environment information
+        run: |
+          python --version
+          python -m pip show jsonschema referencing
+
+      # ------------------------------------------------------
+      # 5. Check required repository files
+      # ------------------------------------------------------
+
+      - name: Check repository structure
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          required_files=(
+            "README.md"
+            "specs/fsp-v0.1.md"
+            "schemas/packet.schema.json"
+            "schemas/formation.schema.json"
+            "schemas/capability-lease.schema.json"
+            "examples/beacon.json"
+            "examples/swarm-request.json"
+            "examples/capability-lease.json"
+            "examples/formation.json"
+            "examples/full-lifecycle.json"
+            "examples/budget-violation.json"
+            "examples/unauthorized-join.json"
+            "examples/expired-lease.json"
+            "examples/emergency-stop.json"
+            "examples/invalid-reactivation.json"
+            "scripts/validate.py"
+            "tests/test_lifecycle.py"
+            ".github/workflows/validate.yml"
+          )
+
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error file=$file::Required file is missing"
+              exit 1
+            fi
+
+            echo "[PASS] $file"
+          done
+
+          echo "Repository structure validation passed."
+
+      # ------------------------------------------------------
+      # 6. Check Python syntax
+      # ------------------------------------------------------
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile scripts/validate.py
+          python -m py_compile tests/test_lifecycle.py
+
+      # ------------------------------------------------------
+      # 7. Validate JSON integrity and schemas
+      # ------------------------------------------------------
+
+      - name: Validate JSON Schemas
+        run: |
+          python - <<'PY'
+          from scripts.validate import SchemaStore
+
+          schemas = SchemaStore()
+
+          for name in schemas.schemas:
+              print(f"[PASS] {name}.schema.json")
+
+          print("All JSON Schemas are valid.")
+          PY
+
+      # ------------------------------------------------------
+      # 8. Validate all examples
+      # ------------------------------------------------------
+
+      - name: Validate all FSP examples
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python scripts/validate.py --verbose \
+            2>&1 | tee validation-report.txt
+
+      # ------------------------------------------------------
+      # 9. Run lifecycle unit tests
+      # ------------------------------------------------------
+
+      - name: Run lifecycle unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python -m unittest discover -s tests -v \
+            2>&1 | tee lifecycle-test-report.txt
+
+      # ------------------------------------------------------
+      # 10. Upload validation reports
+      # ------------------------------------------------------
+
+      - name: Upload validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fsp-validation-python-${{ matrix.python-version }}
+          path: |
+            validation-report.txt
+            lifecycle-test-report.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ------------------------------------------------------
+      # 11. Write workflow summary
+      # ------------------------------------------------------
+
+      - name: Write validation summary
+        if: always()
+        shell: bash
+        env:
+          JOB_STATUS: ${{ job.status }}
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: |
+          {
+            echo "## Fish Swarm Protocol v0.1.0"
+            echo ""
+            echo "| Item | Value |"
+            echo "|---|---|"
+            echo "| Python | ${PYTHON_VERSION} |"
+            echo "| Status | ${JOB_STATUS} |"
+            echo "| Protocol | FSP |"
+            echo "| Specification | 0.1 |"
+            echo "| Validation mode | Offline simulation |"
+            echo ""
+            echo "### Validation scope"
+            echo ""
+            echo "- Repository structure"
+            echo "- Python syntax"
+            echo "- JSON Schema integrity"
+            echo "- Packet validation"
+            echo "- Capability Lease validation"
+            echo "- Formation validation"
+            echo "- Resource accounting"
+            echo "- Lifecycle transitions"
+            echo "- Emergency termination"
+            echo "- Dissolution and reactivation prevention"
+            echo ""
+            echo "### Limitations"
+            echo ""
+            echo "Passing CI establishes consistency with the tested"
+            echo "offline reference implementation."
+            echo ""
+            echo "It does not establish real-world agent authentication,"
+            echo "remote shutdown enforcement, or measured energy efficiency."
+          } >> "$GITHUB_STEP_SUMMARY"
