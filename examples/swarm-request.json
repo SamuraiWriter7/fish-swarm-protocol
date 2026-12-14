@@ -1,0 +1,39 @@
+{
+  "protocol": "FSP",
+  "version": "0.1",
+  "message_id": "msg-request-001",
+  "swarm_id": "swarm-001",
+  "task_id": "task-001",
+  "sender_id": "COORD-001",
+  "type": "swarm_request",
+  "timestamp": "2026-12-14T00:00:01Z",
+  "ttl_seconds": 30,
+  "payload": {
+    "purpose": "AI architecture analysis",
+    "coordinator_id": "COORD-001",
+    "required_roles": [
+      "search",
+      "reason",
+      "verify"
+    ],
+    "issued_at": "2026-12-14T00:00:00Z",
+    "deadline": "2026-12-14T00:00:30Z",
+    "budget": {
+      "max_agents": 5,
+      "max_rp": 100,
+      "max_tokens": 3000,
+      "max_energy_wh": 10,
+      "max_duration_seconds": 30
+    },
+    "permissions": {
+      "external_execution": false,
+      "memory_sharing": "task_only",
+      "delegation": false
+    },
+    "evaluation": {
+      "verification_required": true,
+      "independent_verifier_required": true
+    },
+    "human_approval_ref": "approval-001"
+  }
+}
