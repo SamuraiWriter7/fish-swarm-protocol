@@ -1,0 +1,23 @@
+{
+  "lease_id": "lease-001",
+  "swarm_id": "swarm-001",
+  "task_id": "task-001",
+  "fish_id": "REASON-001",
+  "capabilities": [
+    "structural_analysis"
+  ],
+  "valid_from": "2026-12-14T00:00:05Z",
+  "expires_at": "2026-12-14T00:00:30Z",
+  "budget": {
+    "max_rp": 30,
+    "max_tokens": 1000,
+    "max_energy_wh": 3
+  },
+  "permissions": {
+    "external_execution": false,
+    "memory_sharing": "task_only",
+    "delegation": false
+  },
+  "human_approval_ref": "approval-001",
+  "status": "active"
+}
