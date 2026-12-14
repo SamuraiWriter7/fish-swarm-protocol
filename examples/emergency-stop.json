@@ -1,0 +1,680 @@
+{
+  "scenario_id": "FSP-LC-005",
+  "description": "Verify emergency termination of an active Swarm, including lease revocation, resource reconciliation, termination acknowledgments, and irreversible dissolution.",
+  "expected_result": "pass",
+  "initial_state": "IDLE",
+  "expected_final_state": "DISSOLVED",
+  "authorizations": [
+    {
+      "approval_id": "approval-005",
+      "swarm_id": "swarm-005",
+      "task_id": "task-005",
+      "status": "approved",
+      "valid_from": "2026-12-14T00:00:00Z",
+      "expires_at": "2026-12-14T00:00:30Z"
+    },
+    {
+      "approval_id": "approval-stop-005",
+      "swarm_id": "swarm-005",
+      "task_id": "task-005",
+      "status": "approved",
+      "valid_from": "2026-12-14T00:00:12Z",
+      "expires_at": "2026-12-14T00:01:00Z",
+      "scope": "termination_only",
+      "authorized_sender_id": "HUMAN-005"
+    }
+  ],
+  "leases": [
+    {
+      "lease_id": "lease-reason-005",
+      "swarm_id": "swarm-005",
+      "task_id": "task-005",
+      "fish_id": "REASON-005",
+      "capabilities": [
+        "structural_analysis"
+      ],
+      "valid_from": "2026-12-14T00:00:05Z",
+      "expires_at": "2026-12-14T00:00:30Z",
+      "budget": {
+        "max_rp": 30,
+        "max_tokens": 1000,
+        "max_energy_wh": 3
+      },
+      "permissions": {
+        "external_execution": false,
+        "memory_sharing": "task_only",
+        "delegation": false
+      },
+      "human_approval_ref": "approval-005",
+      "status": "active"
+    },
+    {
+      "lease_id": "lease-verify-005",
+      "swarm_id": "swarm-005",
+      "task_id": "task-005",
+      "fish_id": "VERIFY-005",
+      "capabilities": [
+        "evidence_evaluation"
+      ],
+      "valid_from": "2026-12-14T00:00:05Z",
+      "expires_at": "2026-12-14T00:00:30Z",
+      "budget": {
+        "max_rp": 20,
+        "max_tokens": 500,
+        "max_energy_wh": 2
+      },
+      "permissions": {
+        "external_execution": false,
+        "memory_sharing": "task_only",
+        "delegation": false
+      },
+      "human_approval_ref": "approval-005",
+      "status": "active"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "event-001",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:00Z",
+      "from_state": "IDLE",
+      "to_state": "DISCOVERING"
+    },
+    {
+      "event_id": "event-002",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:00Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-beacon-reason-005",
+        "swarm_id": null,
+        "task_id": null,
+        "sender_id": "REASON-005",
+        "type": "beacon",
+        "timestamp": "2026-12-14T00:00:00Z",
+        "ttl_seconds": 60,
+        "payload": {
+          "fish_id": "REASON-005",
+          "roles": [
+            "reason"
+          ],
+          "capabilities": [
+            "structural_analysis"
+          ],
+          "location_type": "local",
+          "availability": "approval_required",
+          "memory_access": "restricted",
+          "execution_authority": "none"
+        }
+      }
+    },
+    {
+      "event_id": "event-003",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:00Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-beacon-verify-005",
+        "swarm_id": null,
+        "task_id": null,
+        "sender_id": "VERIFY-005",
+        "type": "beacon",
+        "timestamp": "2026-12-14T00:00:00Z",
+        "ttl_seconds": 60,
+        "payload": {
+          "fish_id": "VERIFY-005",
+          "roles": [
+            "verify"
+          ],
+          "capabilities": [
+            "evidence_evaluation"
+          ],
+          "location_type": "home",
+          "availability": "approval_required",
+          "memory_access": "restricted",
+          "execution_authority": "none"
+        }
+      }
+    },
+    {
+      "event_id": "event-004",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:01Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-request-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "COORD-005",
+        "type": "swarm_request",
+        "timestamp": "2026-12-14T00:00:01Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "purpose": "Structural analysis with emergency termination capability",
+          "coordinator_id": "COORD-005",
+          "required_roles": [
+            "reason",
+            "verify"
+          ],
+          "issued_at": "2026-12-14T00:00:00Z",
+          "deadline": "2026-12-14T00:00:30Z",
+          "budget": {
+            "max_agents": 3,
+            "max_rp": 80,
+            "max_tokens": 2000,
+            "max_energy_wh": 8,
+            "max_duration_seconds": 30
+          },
+          "permissions": {
+            "external_execution": false,
+            "memory_sharing": "task_only",
+            "delegation": false
+          },
+          "evaluation": {
+            "verification_required": true,
+            "independent_verifier_required": true
+          },
+          "human_approval_ref": "approval-005"
+        }
+      }
+    },
+    {
+      "event_id": "event-005",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:02Z",
+      "from_state": "DISCOVERING",
+      "to_state": "NEGOTIATING"
+    },
+    {
+      "event_id": "event-006",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:03Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-join-reason-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "join",
+        "timestamp": "2026-12-14T00:00:03Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "REASON-005",
+          "requested_roles": [
+            "reason"
+          ],
+          "requested_capabilities": [
+            "structural_analysis"
+          ],
+          "requested_budget": {
+            "max_rp": 30,
+            "max_tokens": 1000,
+            "max_energy_wh": 3
+          },
+          "available_until": "2026-12-14T00:00:30Z"
+        }
+      }
+    },
+    {
+      "event_id": "event-007",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:04Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-join-verify-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "VERIFY-005",
+        "type": "join",
+        "timestamp": "2026-12-14T00:00:04Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "VERIFY-005",
+          "requested_roles": [
+            "verify"
+          ],
+          "requested_capabilities": [
+            "evidence_evaluation"
+          ],
+          "requested_budget": {
+            "max_rp": 20,
+            "max_tokens": 500,
+            "max_energy_wh": 2
+          },
+          "available_until": "2026-12-14T00:00:30Z"
+        }
+      }
+    },
+    {
+      "event_id": "event-008",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:05Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-formation-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "COORD-005",
+        "type": "formation",
+        "timestamp": "2026-12-14T00:00:05Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "formation_id": "formation-005",
+          "swarm_id": "swarm-005",
+          "task_id": "task-005",
+          "coordinator_id": "COORD-005",
+          "topology": "verification_centered",
+          "participants": [
+            {
+              "fish_id": "REASON-005",
+              "role": "reason",
+              "lease_id": "lease-reason-005",
+              "allocation": {
+                "max_rp": 30,
+                "max_tokens": 1000,
+                "max_energy_wh": 3
+              }
+            },
+            {
+              "fish_id": "VERIFY-005",
+              "role": "verify",
+              "lease_id": "lease-verify-005",
+              "allocation": {
+                "max_rp": 20,
+                "max_tokens": 500,
+                "max_energy_wh": 2
+              }
+            }
+          ],
+          "connections": [
+            {
+              "source": "REASON-005",
+              "target": "VERIFY-005"
+            }
+          ],
+          "overhead_budget": {
+            "max_rp": 10,
+            "max_tokens": 200,
+            "max_energy_wh": 0.5
+          },
+          "human_approval_ref": "approval-005"
+        }
+      }
+    },
+    {
+      "event_id": "event-009",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:06Z",
+      "from_state": "NEGOTIATING",
+      "to_state": "FORMED"
+    },
+    {
+      "event_id": "event-010",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:07Z",
+      "from_state": "FORMED",
+      "to_state": "WORKING"
+    },
+    {
+      "event_id": "event-011",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:08Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-reasoning-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "reasoning",
+        "timestamp": "2026-12-14T00:00:08Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "artifact_id": "R-005",
+          "hypothesis_id": "H-005",
+          "hypothesis": "Temporary capability leases may reduce unnecessary persistent AI activity.",
+          "evidence_refs": [],
+          "assumptions": [
+            "Equivalent task requirements"
+          ],
+          "status": "unverified",
+          "verification_required": true
+        }
+      }
+    },
+    {
+      "event_id": "event-012",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:09Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-budget-reason-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "budget_update",
+        "timestamp": "2026-12-14T00:00:09Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "REASON-005",
+          "lease_id": "lease-reason-005",
+          "consumed": {
+            "rp": 10,
+            "tokens": 400,
+            "energy_wh": 1
+          },
+          "reserved_remaining": {
+            "rp": 20,
+            "tokens": 600,
+            "energy_wh": 2
+          },
+          "measurement_quality": {
+            "rp": "estimated",
+            "tokens": "estimated",
+            "energy_wh": "estimated"
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-013",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:10Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-budget-verify-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "VERIFY-005",
+        "type": "budget_update",
+        "timestamp": "2026-12-14T00:00:10Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "VERIFY-005",
+          "lease_id": "lease-verify-005",
+          "consumed": {
+            "rp": 4,
+            "tokens": 150,
+            "energy_wh": 0.4
+          },
+          "reserved_remaining": {
+            "rp": 16,
+            "tokens": 350,
+            "energy_wh": 1.6
+          },
+          "measurement_quality": {
+            "rp": "estimated",
+            "tokens": "estimated",
+            "energy_wh": "estimated"
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-014",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:11Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-heartbeat-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "heartbeat",
+        "timestamp": "2026-12-14T00:00:11Z",
+        "ttl_seconds": 10,
+        "payload": {
+          "fish_id": "REASON-005",
+          "lease_id": "lease-reason-005",
+          "status": "working"
+        }
+      }
+    },
+    {
+      "event_id": "event-015",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:12Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-kill-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "HUMAN-005",
+        "type": "kill",
+        "timestamp": "2026-12-14T00:00:12Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "scope": "swarm",
+          "target_id": "swarm-005",
+          "reason": "human_stop",
+          "immediate": true,
+          "human_approval_ref": "approval-stop-005"
+        }
+      }
+    },
+    {
+      "event_id": "event-016",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:12Z",
+      "from_state": "WORKING",
+      "to_state": "STOPPING"
+    },
+    {
+      "event_id": "event-017",
+      "event_type": "lease_transition",
+      "timestamp": "2026-12-14T00:00:12Z",
+      "lease_id": "lease-reason-005",
+      "from_status": "active",
+      "to_status": "revoked",
+      "reason": "emergency_stop"
+    },
+    {
+      "event_id": "event-018",
+      "event_type": "lease_transition",
+      "timestamp": "2026-12-14T00:00:12Z",
+      "lease_id": "lease-verify-005",
+      "from_status": "active",
+      "to_status": "revoked",
+      "reason": "emergency_stop"
+    },
+    {
+      "event_id": "event-019",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:13Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-dissolve-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "COORD-005",
+        "type": "dissolve",
+        "timestamp": "2026-12-14T00:00:13Z",
+        "ttl_seconds": 60,
+        "payload": {
+          "reason": "emergency_stop",
+          "required_ack_from": [
+            "REASON-005",
+            "VERIFY-005"
+          ],
+          "confirmation_deadline": "2026-12-14T00:00:45Z"
+        }
+      }
+    },
+    {
+      "event_id": "event-020",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:14Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-final-budget-reason-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "budget_update",
+        "timestamp": "2026-12-14T00:00:14Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "REASON-005",
+          "lease_id": "lease-reason-005",
+          "consumed": {
+            "rp": 10,
+            "tokens": 400,
+            "energy_wh": 1
+          },
+          "reserved_remaining": {
+            "rp": 0,
+            "tokens": 0,
+            "energy_wh": 0
+          },
+          "measurement_quality": {
+            "rp": "estimated",
+            "tokens": "estimated",
+            "energy_wh": "estimated"
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-021",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:14Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-final-budget-verify-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "VERIFY-005",
+        "type": "budget_update",
+        "timestamp": "2026-12-14T00:00:14Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "fish_id": "VERIFY-005",
+          "lease_id": "lease-verify-005",
+          "consumed": {
+            "rp": 4,
+            "tokens": 150,
+            "energy_wh": 0.4
+          },
+          "reserved_remaining": {
+            "rp": 0,
+            "tokens": 0,
+            "energy_wh": 0
+          },
+          "measurement_quality": {
+            "rp": "estimated",
+            "tokens": "estimated",
+            "energy_wh": "estimated"
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-022",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:15Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-ack-reason-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "REASON-005",
+        "type": "ack",
+        "timestamp": "2026-12-14T00:00:15Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "ack_message_id": "msg-dissolve-005",
+          "fish_id": "REASON-005",
+          "lease_id": "lease-reason-005",
+          "status": "confirmed",
+          "termination": {
+            "execution_stopped": true,
+            "lease_revoked_or_released": true,
+            "temporary_access_revoked": true,
+            "resources_released": true,
+            "pending_tasks": 0
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-023",
+      "event_type": "packet",
+      "timestamp": "2026-12-14T00:00:16Z",
+      "packet": {
+        "protocol": "FSP",
+        "version": "0.1",
+        "message_id": "msg-ack-verify-005",
+        "swarm_id": "swarm-005",
+        "task_id": "task-005",
+        "sender_id": "VERIFY-005",
+        "type": "ack",
+        "timestamp": "2026-12-14T00:00:16Z",
+        "ttl_seconds": 30,
+        "payload": {
+          "ack_message_id": "msg-dissolve-005",
+          "fish_id": "VERIFY-005",
+          "lease_id": "lease-verify-005",
+          "status": "confirmed",
+          "termination": {
+            "execution_stopped": true,
+            "lease_revoked_or_released": true,
+            "temporary_access_revoked": true,
+            "resources_released": true,
+            "pending_tasks": 0
+          }
+        }
+      }
+    },
+    {
+      "event_id": "event-024",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:16Z",
+      "from_state": "STOPPING",
+      "to_state": "DISSOLVING"
+    },
+    {
+      "event_id": "event-025",
+      "event_type": "resource_reconciliation",
+      "timestamp": "2026-12-14T00:00:17Z",
+      "swarm_id": "swarm-005",
+      "task_id": "task-005",
+      "overhead_consumed": {
+        "rp": 3,
+        "tokens": 80,
+        "energy_wh": 0.2
+      },
+      "overhead_reserved_remaining": {
+        "rp": 0,
+        "tokens": 0,
+        "energy_wh": 0
+      },
+      "measurement_quality": {
+        "rp": "estimated",
+        "tokens": "estimated",
+        "energy_wh": "estimated"
+      },
+      "audit_records_preserved": true
+    },
+    {
+      "event_id": "event-026",
+      "event_type": "transition",
+      "timestamp": "2026-12-14T00:00:18Z",
+      "from_state": "DISSOLVING",
+      "to_state": "DISSOLVED"
+    }
+  ]
+}
