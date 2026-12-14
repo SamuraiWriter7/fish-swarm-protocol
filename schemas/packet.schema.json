@@ -1,0 +1,1484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.kazene.example/fsp/0.1/packet.schema.json",
+  "title": "Fish Swarm Protocol Packet",
+  "description": "Common packet envelope and message-specific payload definitions for Fish Swarm Protocol v0.1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "version",
+    "message_id",
+    "swarm_id",
+    "task_id",
+    "sender_id",
+    "type",
+    "timestamp",
+    "ttl_seconds",
+    "payload"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "FSP"
+    },
+    "version": {
+      "const": "0.1"
+    },
+    "message_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "swarm_id": {
+      "$ref": "#/$defs/nullableIdentifier"
+    },
+    "task_id": {
+      "$ref": "#/$defs/nullableIdentifier"
+    },
+    "sender_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "beacon",
+        "swarm_request",
+        "join",
+        "decline",
+        "formation",
+        "knowledge",
+        "reasoning",
+        "critique",
+        "consensus",
+        "dissolve",
+        "ack",
+        "budget_update",
+        "heartbeat",
+        "leave",
+        "quarantine",
+        "kill"
+      ]
+    },
+    "timestamp": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "ttl_seconds": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "beacon"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/beaconPayload"
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "swarm_id": {
+                "type": "null"
+              },
+              "task_id": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "properties": {
+              "swarm_id": {
+                "$ref": "#/$defs/identifier"
+              },
+              "task_id": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "properties": {
+          "swarm_id": {
+            "$ref": "#/$defs/identifier"
+          },
+          "task_id": {
+            "$ref": "#/$defs/identifier"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "swarm_request"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/swarmRequestPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "join"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/joinPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "decline"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/declinePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "formation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "formation.schema.json"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "knowledge"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/knowledgePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "reasoning"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/reasoningPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "critique"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/critiquePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "consensus"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/consensusPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "dissolve"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/dissolvePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ack"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/ackPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "budget_update"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/budgetUpdatePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "heartbeat"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/heartbeatPayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "leave"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/leavePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "quarantine"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/quarantinePayload"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "kill"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "$ref": "#/$defs/killPayload"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S+$"
+    },
+    "nullableIdentifier": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "identifierArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/identifier"
+      }
+    },
+    "nonEmptyIdentifierArray": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/identifierArray"
+        },
+        {
+          "minItems": 1
+        }
+      ]
+    },
+    "stringArray": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/nonEmptyString"
+      }
+    },
+    "role": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "roleArray": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/role"
+      }
+    },
+    "capabilityArray": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      }
+    },
+    "resourceAllocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_rp",
+        "max_tokens",
+        "max_energy_wh"
+      ],
+      "properties": {
+        "max_rp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_energy_wh": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "swarmBudget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_agents",
+        "max_rp",
+        "max_tokens",
+        "max_energy_wh",
+        "max_duration_seconds"
+      ],
+      "properties": {
+        "max_agents": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_rp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_energy_wh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "external_execution",
+        "memory_sharing",
+        "delegation"
+      ],
+      "properties": {
+        "external_execution": {
+          "type": "boolean"
+        },
+        "memory_sharing": {
+          "type": "string",
+          "enum": [
+            "none",
+            "task_only"
+          ]
+        },
+        "delegation": {
+          "const": false
+        }
+      }
+    },
+    "evaluationRequirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_required",
+        "independent_verifier_required"
+      ],
+      "properties": {
+        "verification_required": {
+          "type": "boolean"
+        },
+        "independent_verifier_required": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "independent_verifier_required": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verification_required": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "resourceUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rp",
+        "tokens",
+        "energy_wh"
+      ],
+      "properties": {
+        "rp": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "energy_wh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "resourceReservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rp",
+        "tokens",
+        "energy_wh"
+      ],
+      "properties": {
+        "rp": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "energy_wh": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "measurementQualityValue": {
+      "type": "string",
+      "enum": [
+        "estimated",
+        "measured",
+        "unknown"
+      ]
+    },
+    "measurementQuality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rp",
+        "tokens",
+        "energy_wh"
+      ],
+      "properties": {
+        "rp": {
+          "$ref": "#/$defs/measurementQualityValue"
+        },
+        "tokens": {
+          "$ref": "#/$defs/measurementQualityValue"
+        },
+        "energy_wh": {
+          "$ref": "#/$defs/measurementQualityValue"
+        }
+      }
+    },
+    "beaconPayload": {
+      "title": "Beacon Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "roles",
+        "capabilities",
+        "availability"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "roles": {
+          "$ref": "#/$defs/roleArray"
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilityArray"
+        },
+        "location_type": {
+          "type": "string",
+          "enum": [
+            "local",
+            "home",
+            "community",
+            "cloud",
+            "unknown"
+          ]
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "approval_required",
+            "busy",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "battery_percent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "estimated_latency_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "estimated_resources": {
+          "$ref": "#/$defs/resourceUsage"
+        },
+        "available_until": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "memory_access": {
+          "type": "string",
+          "enum": [
+            "none",
+            "restricted",
+            "task_only"
+          ]
+        },
+        "execution_authority": {
+          "type": "string",
+          "enum": [
+            "none",
+            "approval_required",
+            "restricted"
+          ]
+        },
+        "endpoint": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "swarmRequestPayload": {
+      "title": "Swarm Request Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "coordinator_id",
+        "required_roles",
+        "issued_at",
+        "deadline",
+        "budget",
+        "permissions",
+        "evaluation",
+        "human_approval_ref"
+      ],
+      "properties": {
+        "purpose": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "coordinator_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "required_roles": {
+          "$ref": "#/$defs/roleArray"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "deadline": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "budget": {
+          "$ref": "#/$defs/swarmBudget"
+        },
+        "permissions": {
+          "$ref": "#/$defs/permissions"
+        },
+        "evaluation": {
+          "$ref": "#/$defs/evaluationRequirements"
+        },
+        "human_approval_ref": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "joinPayload": {
+      "title": "Join Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "requested_roles",
+        "requested_capabilities",
+        "requested_budget",
+        "available_until"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "requested_roles": {
+          "$ref": "#/$defs/roleArray"
+        },
+        "requested_capabilities": {
+          "$ref": "#/$defs/capabilityArray"
+        },
+        "requested_budget": {
+          "$ref": "#/$defs/resourceAllocation"
+        },
+        "available_until": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "declinePayload": {
+      "title": "Decline Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "reason"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "insufficient_resources",
+            "unavailable",
+            "permission_conflict",
+            "capability_mismatch",
+            "deadline_conflict",
+            "policy_restriction",
+            "other"
+          ]
+        },
+        "details": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "knowledgePayload": {
+      "title": "Knowledge Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "content",
+        "source_refs",
+        "verification_status"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "content": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "source_refs": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "conditions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "usage_restrictions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "verification_status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "verified",
+            "conditional",
+            "disputed",
+            "insufficient",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "reasoningPayload": {
+      "title": "Reasoning Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "hypothesis_id",
+        "hypothesis",
+        "evidence_refs",
+        "assumptions",
+        "status",
+        "verification_required"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "hypothesis_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "hypothesis": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "evidence_refs": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "constraints": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "revision_required",
+            "verified",
+            "conditional",
+            "disputed",
+            "insufficient",
+            "rejected"
+          ]
+        },
+        "verification_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "critiquePayload": {
+      "title": "Critique Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "target_id",
+        "issue",
+        "severity",
+        "status"
+      ],
+      "properties": {
+        "artifact_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "issue": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "minor",
+            "major",
+            "critical"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "revision_required",
+            "resolved",
+            "rejected"
+          ]
+        },
+        "evidence_refs": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "safety_related": {
+          "type": "boolean"
+        }
+      }
+    },
+    "consensusPayload": {
+      "title": "Consensus Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evaluation_id",
+        "target_ids",
+        "status",
+        "criteria",
+        "evidence_refs",
+        "conditions",
+        "unresolved_objections",
+        "verifier_ids"
+      ],
+      "properties": {
+        "evaluation_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_ids": {
+          "$ref": "#/$defs/nonEmptyIdentifierArray"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "conditional",
+            "disputed",
+            "insufficient",
+            "rejected"
+          ]
+        },
+        "criteria": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/stringArray"
+            },
+            {
+              "minItems": 1
+            }
+          ]
+        },
+        "evidence_refs": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "conditions": {
+          "$ref": "#/$defs/stringArray"
+        },
+        "unresolved_objections": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "verifier_ids": {
+          "$ref": "#/$defs/identifierArray"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "conditional"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "conditions": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verifier_ids": {
+                "minItems": 1
+              },
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dissolvePayload": {
+      "title": "Dissolve Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reason",
+        "required_ack_from",
+        "confirmation_deadline"
+      ],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": [
+            "task_completed",
+            "deadline_expired",
+            "budget_exhausted",
+            "authorization_revoked",
+            "human_stop",
+            "safety_violation",
+            "participant_loss",
+            "integrity_unresolved",
+            "emergency_stop",
+            "other"
+          ]
+        },
+        "required_ack_from": {
+          "$ref": "#/$defs/identifierArray"
+        },
+        "confirmation_deadline": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "details": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "terminationRecord": {
+      "title": "Termination Confirmation Record",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_stopped",
+        "lease_revoked_or_released",
+        "temporary_access_revoked",
+        "resources_released",
+        "pending_tasks"
+      ],
+      "properties": {
+        "execution_stopped": {
+          "type": "boolean"
+        },
+        "lease_revoked_or_released": {
+          "type": "boolean"
+        },
+        "temporary_access_revoked": {
+          "type": "boolean"
+        },
+        "resources_released": {
+          "type": "boolean"
+        },
+        "pending_tasks": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "ackPayload": {
+      "title": "Acknowledgment Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ack_message_id",
+        "fish_id",
+        "status"
+      ],
+      "properties": {
+        "ack_message_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "received",
+            "confirmed",
+            "failed",
+            "unknown"
+          ]
+        },
+        "termination": {
+          "$ref": "#/$defs/terminationRecord"
+        },
+        "details": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "termination"
+            ]
+          },
+          "then": {
+            "required": [
+              "lease_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "termination"
+            ],
+            "properties": {
+              "status": {
+                "const": "confirmed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "termination": {
+                "properties": {
+                  "execution_stopped": {
+                    "const": true
+                  },
+                  "lease_revoked_or_released": {
+                    "const": true
+                  },
+                  "temporary_access_revoked": {
+                    "const": true
+                  },
+                  "resources_released": {
+                    "const": true
+                  },
+                  "pending_tasks": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "budgetUpdatePayload": {
+      "title": "Budget Update Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "lease_id",
+        "consumed",
+        "reserved_remaining",
+        "measurement_quality"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "consumed": {
+          "$ref": "#/$defs/resourceUsage"
+        },
+        "reserved_remaining": {
+          "$ref": "#/$defs/resourceReservation"
+        },
+        "measurement_quality": {
+          "$ref": "#/$defs/measurementQuality"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "measurement_quality": {
+                "properties": {
+                  "rp": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "rp": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "rp": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement_quality": {
+                "properties": {
+                  "tokens": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "tokens": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "tokens": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "measurement_quality": {
+                "properties": {
+                  "energy_wh": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "energy_wh": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "consumed": {
+                "properties": {
+                  "energy_wh": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "heartbeatPayload": {
+      "title": "Heartbeat Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "lease_id",
+        "status"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/nullableIdentifier"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "working",
+            "evaluating",
+            "stopping",
+            "stopped",
+            "unreachable",
+            "unknown"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "working",
+                  "evaluating"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lease_id": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "leavePayload": {
+      "title": "Leave Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fish_id",
+        "lease_id",
+        "reason"
+      ],
+      "properties": {
+        "fish_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "lease_id": {
+          "$ref": "#/$defs/nullableIdentifier"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "quarantineRestrictions": {
+      "title": "Quarantine Restrictions",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accept_new_tasks",
+        "external_execution",
+        "memory_sharing"
+      ],
+      "properties": {
+        "accept_new_tasks": {
+          "const": false
+        },
+        "external_execution": {
+          "const": false
+        },
+        "memory_sharing": {
+          "const": false
+        }
+      }
+    },
+    "quarantinePayload": {
+      "title": "Quarantine Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "target_id",
+        "reason",
+        "restrictions"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "fish",
+            "swarm"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "restrictions": {
+          "$ref": "#/$defs/quarantineRestrictions"
+        }
+      }
+    },
+    "killPayload": {
+      "title": "Emergency Stop Payload",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "target_id",
+        "reason",
+        "immediate",
+        "human_approval_ref"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "enum": [
+            "fish",
+            "swarm"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "reason": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "immediate": {
+          "const": true
+        },
+        "human_approval_ref": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    }
+  }
+}
