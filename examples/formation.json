@@ -1,0 +1,55 @@
+{
+  "formation_id": "formation-001",
+  "swarm_id": "swarm-001",
+  "task_id": "task-001",
+  "coordinator_id": "COORD-001",
+  "topology": "verification_centered",
+  "participants": [
+    {
+      "fish_id": "SEARCH-001",
+      "role": "search",
+      "lease_id": "lease-search-001",
+      "allocation": {
+        "max_rp": 15,
+        "max_tokens": 500,
+        "max_energy_wh": 1
+      }
+    },
+    {
+      "fish_id": "REASON-001",
+      "role": "reason",
+      "lease_id": "lease-001",
+      "allocation": {
+        "max_rp": 30,
+        "max_tokens": 1000,
+        "max_energy_wh": 3
+      }
+    },
+    {
+      "fish_id": "VERIFY-001",
+      "role": "verify",
+      "lease_id": "lease-verify-001",
+      "allocation": {
+        "max_rp": 20,
+        "max_tokens": 500,
+        "max_energy_wh": 2
+      }
+    }
+  ],
+  "connections": [
+    {
+      "source": "SEARCH-001",
+      "target": "REASON-001"
+    },
+    {
+      "source": "REASON-001",
+      "target": "VERIFY-001"
+    }
+  ],
+  "overhead_budget": {
+    "max_rp": 10,
+    "max_tokens": 200,
+    "max_energy_wh": 0.5
+  },
+  "human_approval_ref": "approval-001"
+}
